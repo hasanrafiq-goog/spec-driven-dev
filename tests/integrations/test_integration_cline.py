@@ -265,6 +265,7 @@ class TestClineIntegration(MarkdownIntegrationTests):
             "checklist-template.md",
             "constitution-template.md",
             "plan-template.md",
+            "solution-design-template.md",
             "spec-template.md",
             "tasks-template.md",
         ]:
