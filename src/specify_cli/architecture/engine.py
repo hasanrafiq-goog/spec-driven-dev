@@ -34,6 +34,7 @@ from .settings import (
 
 IGNORED_DIRS = {
     ".git",
+    ".references",
     ".specify",
     "node_modules",
     ".venv",

@@ -110,7 +110,7 @@ Given that feature description, do this:
 
 4. Load the resolved active `spec-template` file to understand required sections.
 
-5. **IF EXISTS**: Load `/memory/constitution.md` and `.specify/memory/learnings.md` (if present) for project principles and operational friction gates. Also consult `.specify/memory/GLOSSARY-MAP.md` when working in multi-package repositories, and attach `_Avoid_` negative synonym tags to ambiguous domain terms.
+5. **IF EXISTS**: Load `/memory/constitution.md` and `.specify/memory/learnings.md` (if present) for project principles and operational friction gates. Also consult `.specify/memory/GLOSSARY-MAP.md` when working in multi-package repositories, attach `_Avoid_` negative synonym tags to ambiguous domain terms, and inspect any `Status: LOCKED` files under `docs/contracts/` as read-only immutable law. If the user provides external reference repositories for analysis, clone them into git-ignored `.references/` (never into `src/`).
 
 6. Follow this execution flow:
     1. Parse user description from arguments

@@ -87,7 +87,10 @@ You **MUST** consider the user input before proceeding (if not empty).
        Run `/speckit-clarify` to answer them interactively, or update `spec.md` directly.
        ```
      - Stop execution immediately. Do not generate `plan.md`, `research.md`, or contracts.
-   - **If all clarifications are resolved**: Proceed to Step 3.
+   - **If all clarifications are resolved**: Enforce **Gate 2 (Solution Design SSOT & Contract Lock Sign-Off)** before proceeding to Step 3:
+     - Locate `docs/design/<feature>-solution-design.md`. If missing, HALT and route back to `/speckit-clarify` to generate the Solution Design SSOT.
+     - If `**Review Status**: Draft (Pending Human Review)`, PAUSE, present the link to `docs/design/<feature>-solution-design.md` (and any referenced `Status: DRAFT` files in `docs/contracts/`), and ask the user for explicit approval. Upon affirmative sign-off, update the Solution Design to `**Review Status**: Approved` and lock all referenced `docs/contracts/` files as **`Status: LOCKED (Human Approved)`** (read-only immutable law for all downstream steps and future features).
+     - Load all existing `Status: LOCKED` files in `docs/contracts/` as read-only invariants; never mutate a locked contract (breaking changes require a human-approved `v2`). Proceed to Step 3.
 
 3. **Load context**:
    - Read FEATURE_SPEC, `/memory/constitution.md`, and `.specify/memory/learnings.md` (if present).
