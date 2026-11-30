@@ -65,7 +65,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 2. **Load design documents & Verify Gating**: Read from FEATURE_DIR:
    - **Required**: plan.md (tech stack, libraries, structure), spec.md (user stories with priorities)
    - **Optional**: data-model.md (entities), contracts/ (interface contracts), research.md (decisions), quickstart.md (test scenarios)
-   - **IF EXISTS**: Load `/memory/constitution.md` for project principles and governance constraints
+   - **IF EXISTS**: Load `/memory/constitution.md` for project principles and governance constraints, and treat all `Status: LOCKED` files in `docs/contracts/` as read-only immutable law (never generate tasks that mutate a locked contract; breaking changes require a human-approved `v2`).
    - **Spec Gating Check**: Verify that `spec.md` has no unresolved `[NEEDS CLARIFICATION]` markers or pending questions. If unresolved markers exist, HALT and instruct the user to run `/speckit-clarify` first.
    - **Board Blocker Check**: Check `.specify/BOARD.md` (if it exists). If any ticket for this feature is listed under `## 🛑 Blocked & Awaiting Human Input (@human)` with status `BLOCKED`, HALT and inform the user that human blockers must be resolved before slicing tasks.
    - Note: Not all projects have all documents. Generate tasks based on what's available.

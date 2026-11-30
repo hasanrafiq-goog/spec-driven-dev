@@ -251,6 +251,7 @@ class MarkdownIntegrationTests:
 
         for name in ["checklist-template.md",
                      "constitution-template.md", "plan-template.md",
+                     "solution-design-template.md",
                      "spec-template.md", "tasks-template.md"]:
             files.append(f".specify/templates/{name}")
 

@@ -104,6 +104,11 @@ Execution steps:
    - Data import/export formats
    - Protocol/versioning assumptions
 
+   Outbound Composability & Long-Running Async Seams:
+   - Headless API-first boundaries for legacy/UAT tool adoption (thin UI vs. shared backend services)
+   - Async job stage-polling contracts, idempotency keys, and timeout SLAs
+   - Existing brownfield contracts in `docs/contracts/` (read-only) and `.specify/memory/architecture/api-surface.md`
+
    Edge Cases & Failure Handling:
    - Negative scenarios
    - Rate limiting / throttling
@@ -152,8 +157,11 @@ Execution steps:
      - *Client & Rendering Environment*: Offline/air-gapped resilience, corporate VPN/firewall CDN blocking, local asset bundling.
      - *Data Contract & State Lifecycle*: Multi-run reset, idempotency, schema evolution, versioning.
      - *Concurrency & Error Boundaries*: Catastrophic 6-month pre-mortem failure seams.
-   - **Separation of Facts vs. Decisions (Autonomous Fact Hunting)**:
-     Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, codebase AST, existing dependencies, configuration), use your tools to look it up autonomously; NEVER ask the user for anything you could inspect yourself. The _decisions_ (trade-offs, user requirements, business boundaries) are the user's: formulate each decision as an opinionated probe and wait.
+   - **Separation of Facts vs. Decisions (Autonomous Fact Hunting & External Fact Verification)**:
+     Finding _facts_ is your job, never the user's. When a frontier question needs a local fact (filesystem, codebase AST, existing dependencies, `.references/` cloned reference repos), inspect it autonomously; NEVER ask the user for anything you could inspect yourself.
+     - **External Fact Verification**: Before asserting third-party cloud API, SDK, or model capability limits (resolution, quotas, endpoints, reference counts), verify live official documentation via web search when available instead of trusting stale docstrings in `.references/`—or explicitly label figures as unverified/potentially stale when offline.
+     - **Cascading Pivot Re-Audit**: Whenever a user answer removes, replaces, or materially alters a foundational component (database, auth, model/engine, storage, sync transport), immediately cap confidence $\le 80\%$ and place all dependent child branches (locking, idempotency, latency, audio/data continuity, error recovery) back on the active frontier before offering Confirmed Intent.
+     The _decisions_ (trade-offs, user requirements, business boundaries) are the user's: formulate each decision as an opinionated probe and wait.
    - **Hypothesis-First Read & Dynamic Confidence Scoring**:
      Before asking any questions, the agent MUST assess its internal mental model and output its initial hypothesis and confidence:
      ```text
@@ -219,8 +227,12 @@ Execution steps:
        - Ensure a `## Clarifications` section exists (create it just after the highest-level contextual/overview section per the spec template if missing).
        - Under it, create (if not present) a `### Session YYYY-MM-DD` subheading for today.
     - Append a bullet line immediately after acceptance: `- Q: <question> → A: <final answer>`.
-    - When clarification concludes and Confirmed Intent is affirmatively confirmed by the user:
+    - When clarification concludes and Confirmed Intent is affirmatively confirmed by the user (Gate 1):
        - Ensure a `### Confirmed Intent & Non-Goals` block is written or updated under `## Clarifications` with the final confirmed 6 lines (Outcome, User, Why now, Success, Constraint, Out of scope).
+       - **Generate Solution Design SSOT & Contract Drafts (Gate 1 → Gate 2 Handoff)**:
+         1. Generate a self-contained, scaled-depth **Solution Design SSOT** at `docs/design/<feature>-solution-design.md` (using `templates/solution-design-template.md`, `**Review Status**: Draft (Pending Human Review)`): concise 1-page design brief for tiny single-module changes, or full multi-pipeline SSOT with valid **Mermaid** (`flowchart TD` / `sequenceDiagram`) diagrams inline (never ASCII boxes; offer plain-text fallback in chat only if the user's client cannot render Mermaid).
+         2. Draft any new public contracts (or brownfield interfaces touched by this feature via **Capture-on-Touch** baseline from `.specify/memory/architecture/api-surface.md` / `domain-models.md`) in `docs/contracts/<domain>-v1.md` as `Status: DRAFT` (never modifying existing `Status: LOCKED` files).
+         3. Explicitly ask the user and their team to review `docs/design/<feature>-solution-design.md` before running `__SPECKIT_COMMAND_PLAN__` (where Gate 2 locks the Solution Design and its contracts).
     - Then immediately apply the clarification to the most appropriate section(s):
        - Functional ambiguity → Update or add a bullet in Functional Requirements.
        - User interaction / actor distinction → Update User Stories or Actors subsection (if present) with clarified role, constraint, or scenario.

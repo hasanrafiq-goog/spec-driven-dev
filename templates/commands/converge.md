@@ -256,7 +256,7 @@ Append to the **end** of `tasks.md`, per the append contract:
   run will find fewer or no remaining items.
 - On `converged`: recommend proceeding to review / opening a PR. No further implement pass
   is needed for this feature's specified scope.
-  - **Dual-Lens Merge-Base Review**: Audit diffs strictly against `git merge-base origin/main HEAD` (Lens 1) and check repository-wide contract ripples (Lens 2). Never block PR convergence on pre-existing legacy debt outside the diff (log as non-blocking backlog items instead).
+  - **Dual-Lens Merge-Base Review & Contract Lock Check**: Audit diffs strictly against `git merge-base origin/main HEAD` (Lens 1) and check repository-wide contract ripples (Lens 2). Never block PR convergence on pre-existing legacy debt outside the diff (log as non-blocking backlog items instead). **Deterministic Contract Immutability Gate**: Check `git diff $(git merge-base origin/main HEAD)..HEAD -- docs/contracts/`—any modification or deletion of a file marked `Status: LOCKED` in `docs/contracts/` MUST be flagged as a **`CRITICAL`** blocking finding. Verify delivered code conforms to `docs/design/<feature>-solution-design.md` and all locked contracts.
   - **Architecture & Prototype Cleanup**: Run `specify architecture generate --visual` to refresh `.specify/reports/architecture.html` and surface depth diagnostics; remove ephemeral `.specify/prototypes/<feature>/` scratchpads if present.
   - **Continuous Learning Retro (Automated)**: Append one concise, verified friction rule (with date and feature ID) to `.specify/memory/learnings.md` (keeping `constitution.md` protected behind explicit human ratification).
 
