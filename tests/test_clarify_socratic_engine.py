@@ -108,3 +108,12 @@ def test_clarify_design_tree_and_frontier_architecture(clarify_template_text: st
     assert "Anti-Inflation Invariant" in clarify_template_text
     assert "70%" in clarify_template_text
     assert "frontier is empty" in clarify_template_text
+
+
+def test_clarify_enforces_root_before_leaf_and_pause_only_early_exit(clarify_template_text: str) -> None:
+    """Clarify must walk Root->Branch->Leaf architecture first and forbid auto-filling defaults on early exit."""
+    assert "Root-Before-Leaf" in clarify_template_text
+    assert "NEVER parrot `specify.md` markers" in clarify_template_text
+    assert "Early-Exit Pause-Only Invariant" in clarify_template_text
+    assert "STRICTLY FORBIDDEN" in clarify_template_text
+    assert "auto-filling defaults" in clarify_template_text

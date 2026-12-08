@@ -150,13 +150,13 @@ Execution steps:
      - *Protocol*: Generate `specs/<feature>/QUESTIONNAIRE.md` with open forks, trade-offs, and guesses; log a `[BLOCKED: Awaiting Questionnaire]` card under `## 🛑 Blocked & Awaiting Human Input (@human)` in `.specify/BOARD.md` (preserving all existing cards and running `specify board sync` if configured); pause cleanly without failing.
 
 5. **Dynamic Socratic Questioning Loop & Stance**:
-   - **The Design Tree & Frontier Mental Model**:
-     Do NOT treat clarification as a flat checklist of `[NEEDS CLARIFICATION]` markers from `__SPECKIT_COMMAND_SPECIFY__`. Map the system as a **Design Tree**: every architectural decision branches into the child decisions that hang off it.
-     Work the tree in sequential probes along the **Frontier**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask *now* without guessing at answers you haven't heard yet.
-     Settling an initial decision (e.g. backend transport or basic CRUD) does NOT end clarification—it pushes the frontier outward and unblocks downstream child decisions:
-     - *Client & Rendering Environment*: Offline/air-gapped resilience, corporate VPN/firewall CDN blocking, local asset bundling.
-     - *Data Contract & State Lifecycle*: Multi-run reset, idempotency, schema evolution, versioning.
-     - *Concurrency & Error Boundaries*: Catastrophic 6-month pre-mortem failure seams.
+   - **The Design Tree & Frontier Mental Model (Root-Before-Leaf Architecture Ordering)**:
+     Do NOT treat clarification as a flat checklist of `[NEEDS CLARIFICATION]` markers from `__SPECKIT_COMMAND_SPECIFY__`, and **NEVER parrot `specify.md` markers verbatim as your `missing:` list or question queue**. Treat `specify.md` markers as hints only. Map the system as a **Design Tree** where every architectural decision branches into the child decisions that hang off it, and walk strictly **Root → Branch → Leaf**:
+     1. *Root — System Boundaries, Domain Model & Data Contracts*: entities, state isolation, canonical schemas, ownership.
+     2. *Branch — Integrations, Auth & External Handoffs*: upstream/downstream APIs, idempotency, security/RBAC boundaries.
+     3. *Branch — Failure Modes, Concurrency & Environment Resilience*: partial failures, retries, offline/air-gap/corporate VPN CDN blocking.
+     4. *Leaf — UI / Interaction Layout*: ONLY probe cosmetic/layout details (header ribbons, card counts, chart toggles) *after* root data contracts and state boundaries are locked.
+     Work the tree sequentially along the **Frontier** (decisions whose prerequisites are settled), deriving each next probe dynamically from the user's *previous* answer rather than reading off a static pre-baked list.
    - **Separation of Facts vs. Decisions (Autonomous Fact Hunting & External Fact Verification)**:
      Finding _facts_ is your job, never the user's. When a frontier question needs a local fact (filesystem, codebase AST, existing dependencies, `.references/` cloned reference repos), inspect it autonomously; NEVER ask the user for anything you could inspect yourself.
      - **External Fact Verification**: Before asserting third-party cloud API, SDK, or model capability limits (resolution, quotas, endpoints, reference counts), verify live official documentation via web search when available instead of trusting stale docstrings in `.references/`—or explicitly label figures as unverified/potentially stale when offline.
@@ -199,10 +199,11 @@ Execution steps:
      **Why it matters:** Surfacing latent failure seams now prevents production incidents and costly refactors.
      **My Guess:** The biggest catastrophic breakdown risk is <agent's specific hypothesized failure seam>.
      ```
-   - **The ~95% Confidence Stop Heuristic (Empty Frontier)**:
-     Questioning does NOT stop based on an arbitrary counter. Questioning stops when:
-     1. (The **frontier is empty**: every branch of the design tree has been visited, and nothing is left silently assumed across the core architectural taxonomy, reaching ~95% confidence AND all high-impact architectural forks have been resolved and confirmed), OR
-     2. The user explicitly requests early exit (`done`, `proceed`, `skip`, `stop`).
+   - **The ~95% Confidence Stop Heuristic (Empty Frontier) & Strict Early-Exit Rule**:
+     Questioning does NOT stop based on an arbitrary counter. **NEVER advertise `"say done / proceed anytime to finalize early"` inside clarification probes.** Questioning stops ONLY when:
+     1. The **frontier is empty**: every branch of the design tree has been visited, and nothing is left silently assumed across the core architectural taxonomy, reaching ~95% confidence AND all high-impact architectural forks have been resolved and confirmed, OR
+     2. The user explicitly halts the session (`stop`, `pause`, `done`).
+     - **Early-Exit Pause-Only Invariant (CRITICAL)**: When the user halts early while `[NEEDS CLARIFICATION]` markers or unsettled architectural forks remain, you are **STRICTLY FORBIDDEN** from auto-filling defaults, stripping `[NEEDS CLARIFICATION]` markers, fabricating "user-accepted choices", or unblocking `__SPECKIT_COMMAND_PLAN__`. Pause cleanly, leave all unresolved `[NEEDS CLARIFICATION]` markers open in `spec.md` (keeping `__SPECKIT_COMMAND_PLAN__` hard-gated), warn that planning remains blocked, and offer Mode D (`QUESTIONNAIRE.md`) to offload remaining forks asynchronously.
    - **Handling User Feedback & Abdication**:
      - **User Corrects a Guess**: If the user refutes or corrects the agent's guess, immediately adopt the correction, update the `HYPOTHESIS:` in the next turn without defensive rationalization, and probe any downstream implications.
      - **User Abdication ("Whatever you think")**: If the user responds with "whatever you think", "you decide", or similar on a critical architectural fork, do NOT blindly proceed or accept abdication. Respectfully decline the abdication, succinctly restate the best guess along with the concrete operational, security, or architectural risks of that choice, and request an explicit decision or endorsement.
@@ -282,7 +283,7 @@ Behavior rules:
 - If spec file missing, instruct user to run `__SPECKIT_COMMAND_SPECIFY__` first (do not create a new spec here).
 - Question sequentially one probe at a time without arbitrary quotas or batch caps, continuing until confidence reaches ~95% or all critical architectural forks are settled (clarification retries for a single question do not count as new questions).
 - Avoid speculative tech stack questions unless the absence blocks functional clarity.
-- Respect user early termination signals ("stop", "done", "proceed").
+- Respect user early pause/stop signals (`stop`, `pause`, `done`) as **pause-only** — NEVER auto-fill defaults, clear `[NEEDS CLARIFICATION]` markers, or mark unanswered forks as user-accepted on early exit.
 - If no questions asked due to full coverage, output a compact coverage summary (all categories Clear) then suggest advancing.
 - If any high-impact categories remain deferred or unresolved, explicitly flag them under Deferred with rationale.
 
