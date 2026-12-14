@@ -87,9 +87,27 @@ You **MUST** consider the user input before proceeding (if not empty).
        Run `/speckit-clarify` to answer them interactively, or update `spec.md` directly.
        ```
      - Stop execution immediately. Do not generate `plan.md`, `research.md`, or contracts.
-   - **If all clarifications are resolved**: Enforce **Gate 2 (Solution Design SSOT & Contract Lock Sign-Off)** before proceeding to Step 3:
+   - **If all clarifications are resolved**: Enforce **Gate 2 (Solution Design SSOT, Contract Lock & Living System Design Sync)** before proceeding to Step 3:
      - Locate `docs/design/<feature>-solution-design.md`. If missing, HALT and route back to `/speckit-clarify` to generate the Solution Design SSOT.
      - If `**Review Status**: Draft (Pending Human Review)`, PAUSE, present the link to `docs/design/<feature>-solution-design.md` (and any referenced `Status: DRAFT` files in `docs/contracts/`), and ask the user for explicit approval. Upon affirmative sign-off, update the Solution Design to `**Review Status**: Approved` and lock all referenced `docs/contracts/` files as **`Status: LOCKED (Human Approved)`** (read-only immutable law for all downstream steps and future features).
+     - **Sync Central Living System Design (`docs/DESIGN.md` — Approved-Only)**: Immediately upon Gate 2 approval, create or surgically update `docs/DESIGN.md` (and ensure `README.md` links to `docs/DESIGN.md` if `README.md` exists and lacks a link):
+       - **Pure-Design Invariant**: `docs/DESIGN.md` MUST contain purely architectural design — strictly forbid sprint schedules, task checklists, story points, or ticket status metadata.
+       - **Diagram + Prose Parity**: Every Mermaid diagram in `docs/DESIGN.md` MUST be paired with a `Component & Flow Breakdown` prose section explaining each component/agent's responsibilities, inputs, outputs, and boundaries.
+       - **Subsystem-Section Surgical Merge & Replace-Not-Append Invariant**: Organize `docs/DESIGN.md` using the canonical 6-subsystem skeleton below. Each feature MUST update *only* the subsystem sections it touches, preserve unrelated subsystem sections verbatim, and supersede obsolete subsystem prose in place (never append chronological feature deltas; per-feature history stays in `docs/design/<feature>-solution-design.md` and Git).
+       - **Contract Immutability Preservation**: `docs/DESIGN.md` links to `docs/contracts/*.md` under `Locked Contracts Index` and MUST NEVER mutate or override any `Status: LOCKED` contract (breaking contract changes still require a human-approved `v2`).
+       - **Canonical Inline Skeleton (used when initializing `docs/DESIGN.md`)**:
+         ```markdown
+         # System Design Reference (`docs/DESIGN.md`)
+
+         > Living, Approved-Only architectural reference maintained at Gate 2 (`/speckit-plan`) and drift-checked at `/speckit-converge`. Pure architecture only — no sprint or task tracking.
+
+         ## 1. System Overview
+         ## 2. Core Pipelines & Subsystems
+         ## 3. Component & Agent Catalog
+         ## 4. Data & Storage
+         ## 5. Locked Contracts Index (`docs/contracts/`)
+         ## 6. Security & Invariants
+         ```
      - Load all existing `Status: LOCKED` files in `docs/contracts/` as read-only invariants; never mutate a locked contract (breaking changes require a human-approved `v2`). Proceed to Step 3.
 
 3. **Load context**:

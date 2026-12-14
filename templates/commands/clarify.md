@@ -109,6 +109,10 @@ Execution steps:
    - Async job stage-polling contracts, idempotency keys, and timeout SLAs
    - Existing brownfield contracts in `docs/contracts/` (read-only) and `.specify/memory/architecture/api-surface.md`
 
+   Agentic Observability & Graph Visibility *(when feature uses multi-agent or LLM orchestration)*:
+   - Single observable sub-agent execution graph for live trace/UI inspection (e.g., ADK Web / OpenTelemetry spans) vs. opaque background tool dispatch
+   - Structured output (`output_schema`) contracts, tool boundaries, and human-in-the-loop pause/resume visibility
+
    Edge Cases & Failure Handling:
    - Negative scenarios
    - Rate limiting / throttling
@@ -144,7 +148,7 @@ Execution steps:
      - *Protocol*: Dispatches background exploration task, analyzes documentation, and synthesizes findings into an Architectural Decision Record (`docs/adr/ADR-####-<topic>.md`).
    - **Mode C: Prototype Spike (Zero-Branch Scratchpad)**:
      - *Use when*: Empirical validation is needed (e.g., verifying an API payload, benchmark latency, or interactive UI/dashboard UX).
-     - *Protocol*: For UI/dashboard features, generate a zero-dependency throwaway HTML/JS prototype at `.specify/prototypes/<feature>/index.html` (git-ignored), ask the user to open and review it in their browser, and persist the validated UX/data contract in `spec.md` under `### Visual & Interaction Prototype Sign-off`. For API/CLI spikes, use `specs/<feature>/spikes/<name>/` with zero Git branch creation.
+     - *Protocol*: Before writing any spike or prototype output, idempotently ensure `.gitignore` excludes `specs/*/spikes/` and `.specify/prototypes/` (creating `.gitignore` if absent; never duplicating existing lines). If a spike writes outside those Spec Kit-owned directories (e.g., to a project-local `outputs/` directory), emit a one-line advisory warning rather than silently mutating `.gitignore` for non-Spec-Kit paths. For UI/dashboard features, generate a zero-dependency throwaway HTML/JS prototype at `.specify/prototypes/<feature>/index.html` (git-ignored), ask the user to open and review it in their browser, and persist the validated UX/data contract in `spec.md` under `### Visual & Interaction Prototype Sign-off`. For API/CLI spikes, use `specs/<feature>/spikes/<name>/` with zero Git branch creation.
    - **Mode D: Async Questionnaire Escape Hatch (`--async` or `pass`)**:
      - *Use when*: Stakeholders or domain experts must answer unresolved business trade-offs offline.
      - *Protocol*: Generate `specs/<feature>/QUESTIONNAIRE.md` with open forks, trade-offs, and guesses; log a `[BLOCKED: Awaiting Questionnaire]` card under `## 🛑 Blocked & Awaiting Human Input (@human)` in `.specify/BOARD.md` (preserving all existing cards and running `specify board sync` if configured); pause cleanly without failing.
@@ -157,8 +161,9 @@ Execution steps:
      3. *Branch — Failure Modes, Concurrency & Environment Resilience*: partial failures, retries, offline/air-gap/corporate VPN CDN blocking.
      4. *Leaf — UI / Interaction Layout*: ONLY probe cosmetic/layout details (header ribbons, card counts, chart toggles) *after* root data contracts and state boundaries are locked.
      Work the tree sequentially along the **Frontier** (decisions whose prerequisites are settled), deriving each next probe dynamically from the user's *previous* answer rather than reading off a static pre-baked list.
-   - **Separation of Facts vs. Decisions (Autonomous Fact Hunting & External Fact Verification)**:
+   - **Separation of Facts vs. Decisions (Autonomous Fact Hunting, Cross-Feature Context Continuity & External Fact Verification)**:
      Finding _facts_ is your job, never the user's. When a frontier question needs a local fact (filesystem, codebase AST, existing dependencies, `.references/` cloned reference repos), inspect it autonomously; NEVER ask the user for anything you could inspect yourself.
+     - **Cross-Feature Context Continuity (CRITICAL)**: Before formulating Question #1, read `docs/DESIGN.md` (if present), all `Status: LOCKED` files in `docs/contracts/`, and `### Confirmed Intent & Non-Goals` blocks from prior `specs/*/spec.md` files. Treat already-locked decisions as established constraints — NEVER re-ask a decision already settled by an earlier feature. If the new feature intentionally pivots a prior non-contract decision from `docs/DESIGN.md`, surface the existing decision explicitly and require human override (recorded in an ADR / Confirmed Intent); `Status: LOCKED` contracts in `docs/contracts/` remain strictly immutable (breaking changes require a human-approved `v2`).
      - **External Fact Verification**: Before asserting third-party cloud API, SDK, or model capability limits (resolution, quotas, endpoints, reference counts), verify live official documentation via web search when available instead of trusting stale docstrings in `.references/`—or explicitly label figures as unverified/potentially stale when offline.
      - **Cascading Pivot Re-Audit**: Whenever a user answer removes, replaces, or materially alters a foundational component (database, auth, model/engine, storage, sync transport), immediately cap confidence $\le 80\%$ and place all dependent child branches (locking, idempotency, latency, audio/data continuity, error recovery) back on the active frontier before offering Confirmed Intent.
      The _decisions_ (trade-offs, user requirements, business boundaries) are the user's: formulate each decision as an opinionated probe and wait.
@@ -231,7 +236,7 @@ Execution steps:
     - When clarification concludes and Confirmed Intent is affirmatively confirmed by the user (Gate 1):
        - Ensure a `### Confirmed Intent & Non-Goals` block is written or updated under `## Clarifications` with the final confirmed 6 lines (Outcome, User, Why now, Success, Constraint, Out of scope).
        - **Generate Solution Design SSOT & Contract Drafts (Gate 1 → Gate 2 Handoff)**:
-         1. Generate a self-contained, scaled-depth **Solution Design SSOT** at `docs/design/<feature>-solution-design.md` (using `templates/solution-design-template.md`, `**Review Status**: Draft (Pending Human Review)`): concise 1-page design brief for tiny single-module changes, or full multi-pipeline SSOT with valid **Mermaid** (`flowchart TD` / `sequenceDiagram`) diagrams inline (never ASCII boxes; offer plain-text fallback in chat only if the user's client cannot render Mermaid).
+         1. Generate a self-contained, scaled-depth **Solution Design SSOT** at `docs/design/<feature>-solution-design.md` (using `templates/solution-design-template.md`, `**Review Status**: Draft (Pending Human Review)`): concise 1-page design brief for tiny single-module changes, or full multi-pipeline SSOT with valid **Mermaid** (`flowchart TD` / `sequenceDiagram`) diagrams inline (never ASCII boxes; offer plain-text fallback in chat only if the user's client cannot render Mermaid). Enforce **Diagram + Prose Parity** (pair every Mermaid diagram with a `Component & Flow Breakdown` prose section) and include the optional `Agent & Tool Catalog (Implementation Hints)` section for multi-agent/LLM features. **Approved-Only Guard**: NEVER write unapproved `DRAFT` content into `docs/DESIGN.md` during clarify (`docs/DESIGN.md` is updated only upon Gate 2 approval in `__SPECKIT_COMMAND_PLAN__`).
          2. Draft any new public contracts (or brownfield interfaces touched by this feature via **Capture-on-Touch** baseline from `.specify/memory/architecture/api-surface.md` / `domain-models.md`) in `docs/contracts/<domain>-v1.md` as `Status: DRAFT` (never modifying existing `Status: LOCKED` files).
          3. Explicitly ask the user and their team to review `docs/design/<feature>-solution-design.md` before running `__SPECKIT_COMMAND_PLAN__` (where Gate 2 locks the Solution Design and its contracts).
     - Then immediately apply the clarification to the most appropriate section(s):
@@ -356,6 +361,7 @@ You **MUST** synchronize with the central project tracker `.specify/BOARD.md`:
 ## Completion Report
 
 Report completion (after questioning loop ends or early termination):
+- **Synced Artifacts Summary Table (MANDATORY — including re-runs after spikes/pivots)**: Emit a compact table listing the exact sync status and version/lifecycle state (`Clarified`, `Draft`, `Approved`, `LOCKED`, `Unchanged`) for `spec.md`, `docs/design/<feature>-solution-design.md`, `docs/DESIGN.md` (noting `Unchanged (Approved-Only)` until Gate 2), and all touched `docs/contracts/*` files.
 - Number of questions asked & answered.
 - Path to updated spec.
 - Sections touched (list names).

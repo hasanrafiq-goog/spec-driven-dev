@@ -134,6 +134,18 @@ You **MUST** consider the user input before proceeding (if not empty).
    - **Swift**: `.build/`, `DerivedData/`, `*.swiftpm/`, `Packages/`
    - **R**: `.Rproj.user/`, `.Rhistory`, `.RData`, `.Ruserdata`, `*.Rproj`, `packrat/`, `renv/`
    - **Universal**: `.DS_Store`, `Thumbs.db`, `*.tmp`, `*.swp`, `.vscode/`, `.idea/`
+   - **Spec Kit Ephemeral Spikes & Prototypes (MANDATORY in Git repos)**: `specs/*/spikes/`, `.specify/prototypes/` *(idempotently append if missing; never duplicate existing entries)*
+
+   **Multi-OS `uv.lock` Hygiene Check (Python `uv` projects)**:
+   - If `uv.lock` is committed in the repository and `pyproject.toml` omits `tool.uv.required-environments`, emit a **non-blocking `WARNING`** (never halt single-OS container repos) with a ready-to-apply snippet:
+     ```toml
+     [tool.uv]
+     required-environments = [
+       "sys_platform == 'darwin' and platform_machine == 'arm64'",
+       "sys_platform == 'linux' and platform_machine == 'x86_64'",
+     ]
+     ```
+   - Skip silently when `uv.lock` is not present.
 
    **Tool-Specific Patterns**:
    - **Docker**: `node_modules/`, `.git/`, `Dockerfile*`, `.dockerignore`, `*.log*`, `.env*`, `coverage/`

@@ -70,8 +70,8 @@ of the code relative to the feature's artifacts — no git, no branch comparison
 
 ## Operating Constraints
 
-**APPEND-ONLY, NEVER REWRITE**: The command's **only** write to feature docs is appending a new
-`## Phase N: Convergence` section to `tasks.md` (and updating `.specify/BOARD.md` status). It MUST NOT:
+**APPEND-ONLY, NEVER REWRITE**: The command's **only** write to feature docs (`spec.md`, `plan.md`, `tasks.md`) is appending a new
+`## Phase N: Convergence` section to `tasks.md` (repo-level living docs — `.specify/BOARD.md`, `.specify/memory/learnings.md`, and drift-refreshed `docs/DESIGN.md` — are synchronized only per Step 8). It MUST NOT:
 
 - modify `spec.md` or `plan.md` in any way;
 - rewrite, renumber, reorder, or delete any existing task (including tasks from a prior
@@ -151,6 +151,7 @@ Create an internal model (do not echo raw artifacts):
 To prevent cognitive attention dilution on large diffs, audit the codebase through two rigorous lenses:
 - **Lens 1 (Spec & Requirement Traceability)**: Did we build everything specified in `spec.md`, `plan.md`, and `tasks.md` without omitting any FR-### or acceptance criteria? Does any code introduce unrequested functionality or scope creep?
 - **Lens 2 (Code Quality & Anti-Patterns)**: Does the implementation introduce architecture violations, dead code, unhandled error cases, missing assertions in tests, or constitution MUST/SHOULD regressions?
+  - **Multi-OS `uv.lock` Hygiene Check (Non-Blocking `WARNING`)**: If the repository has a committed `uv.lock` file and `pyproject.toml` omits `tool.uv.required-environments`, emit a non-blocking Lens 2 `WARNING` (never a `CRITICAL` blocker so single-OS container repos are unaffected) with a ready-to-apply snippet (e.g., `required-environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]`). Skip silently if `uv.lock` is absent.
 
 **Adaptive Subagent Dispatch**:
 - **Check Subagent Capability**: Check if subagent invocation tools (`invoke_subagent`, `run_workflow`, or `subagent`) are available in your agent host environment.
@@ -257,6 +258,7 @@ Append to the **end** of `tasks.md`, per the append contract:
 - On `converged`: recommend proceeding to review / opening a PR. No further implement pass
   is needed for this feature's specified scope.
   - **Dual-Lens Merge-Base Review & Contract Lock Check**: Audit diffs strictly against `git merge-base origin/main HEAD` (Lens 1) and check repository-wide contract ripples (Lens 2). Never block PR convergence on pre-existing legacy debt outside the diff (log as non-blocking backlog items instead). **Deterministic Contract Immutability Gate**: Check `git diff $(git merge-base origin/main HEAD)..HEAD -- docs/contracts/`—any modification or deletion of a file marked `Status: LOCKED` in `docs/contracts/` MUST be flagged as a **`CRITICAL`** blocking finding. Verify delivered code conforms to `docs/design/<feature>-solution-design.md` and all locked contracts.
+  - **Living System Design Drift Audit & Refresh (`docs/DESIGN.md`)**: Audit `docs/DESIGN.md` against implemented behavior. If any architectural drift exists, surgically refresh only the affected subsystem sections using the **Replace-Not-Append Invariant** while upholding the **Pure-Design Invariant** (zero sprint/task/ticket noise), **Diagram + Prose Parity**, and strict immutability of `Status: LOCKED` files in `docs/contracts/`.
   - **Architecture & Prototype Cleanup**: Run `specify architecture generate --visual` to refresh `.specify/reports/architecture.html` and surface depth diagnostics; remove ephemeral `.specify/prototypes/<feature>/` scratchpads if present.
   - **Continuous Learning Retro (Automated)**: Append one concise, verified friction rule (with date and feature ID) to `.specify/memory/learnings.md` (keeping `constitution.md` protected behind explicit human ratification).
 
